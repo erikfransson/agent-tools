@@ -9,6 +9,7 @@ They run under Claude Code and Codex, which both read a `SKILL.md` from a skills
 - [`figure-polish`](#figure-polish): conventions and QA for publication figures made with matplotlib and mplpub.
 - [`mlip-training-initial-dataset`](#mlip-training-initial-dataset): the first training set for a machine-learned potential, sampled with foundation models before any project model exists.
 - [`mlip-training-active-learning-for-stability`](#mlip-training-active-learning-for-stability): MD hunts for the failure modes of machine-learned potentials, and picking the onset frames that patch them.
+- [`moonshot`](#moonshot): clean-slate, 12-month moonshot plan for a codebase, research question or idea, from 5-15 parallel lens agents.
 - [`dream`](#dream): consolidate past session history into a short set of transferable facts loaded in every session.
 - [`status-report`, `handoff`, `pickup`](#session-skills): carry session objectives through a report, a saved handoff, and a pickup.
 
@@ -38,6 +39,12 @@ Active learning aimed at stability rather than accuracy: provoke every failure m
 Many seeds of heating ramps and holds on small cells, with every model variant at hand and dumps every 10 to 20 fs.
 A ledger of failure modes per motif and model drives the next batches, and the selection takes 5 to 15 frames per mode from several independent runs.
 
+### `moonshot`
+
+A fully new crack at X with unlimited dev resources and 12 months, treating the current design as evidence about the problem rather than a starting point.
+Grounds itself in what X is, fans out 5-15 lens agents (clean-slate rebuild, kill an assumption, obsolescence, frontier transplant, and more), then the orchestrator merges, scores and red-teams the ideas into one headline moonshot and runners-up.
+Read-only: prints the plan in the terminal, and writes `moonshot-plan.md` only when asked.
+
 ### `dream`
 
 Consolidates the session history of every local agent config directory into a short `~/.claude/DREAMED.md` of transferable facts: the conventions and procedures that still hold in a project that does not exist yet.
@@ -53,7 +60,7 @@ Three skills that keep the thread of a session, built around objectives with sta
 
 ## Invocation
 
-`handoff`, `pickup`, and `dream` run only when you type their name, and cost no context otherwise.
+`handoff`, `pickup`, `dream`, and `moonshot` run only when you type their name, and cost no context otherwise.
 That takes two files: `disable-model-invocation: true` in the frontmatter for Claude Code, and `agents/openai.yaml` with `policy.allow_implicit_invocation: false` for Codex.
 The other skills keep a trigger description and can also fire on their own.
 
