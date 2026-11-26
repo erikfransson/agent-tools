@@ -7,6 +7,7 @@ They run under Claude Code and Codex, which both read a `SKILL.md` from a skills
 
 - [`code-review-scientific`](#code-review-scientific): multi-agent review of a GitLab merge request in a scientific codebase.
 - [`figure-polish`](#figure-polish): conventions and QA for publication figures made with matplotlib and mplpub.
+- [`artefacts-style-guide`](#artefacts-style-guide): local HTML status pages that agents keep regenerating for you to view in a browser.
 - [`mlip-training-initial-dataset`](#mlip-training-initial-dataset): the first training set for a machine-learned potential, sampled with foundation models before any project model exists.
 - [`mlip-training-active-learning-for-stability`](#mlip-training-active-learning-for-stability): MD hunts for the failure modes of machine-learned potentials, and picking the onset frames that patch them.
 - [`moonshot`](#moonshot): clean-slate, 12-month moonshot plan for a codebase, research question or idea, from 5-15 parallel lens agents.
@@ -25,6 +26,13 @@ Assumes the `glab` command line tool is authenticated.
 Conventions and QA for publication figures made with matplotlib and [mplpub](https://gitlab.com/materials-modeling/mplpub).
 Fixed column widths of 3.4 and 6.6 inches, compact multi-panel layout, layout variants rendered side by side into one contact sheet instead of one guess per round trip.
 Nothing is reported as finished until the rendered image has been looked at.
+
+### `artefacts-style-guide`
+
+Style guide for artefacts, self-contained local HTML pages that show the current status of a piece of work, such as learning curves of models still training.
+One file per topic, rebuilt by a refresh command from tidy data files every time new results come in, and opened from `file://`.
+Dark by default, a short plain summary first, charts with every axis labelled with quantity and unit, technical detail collapsed.
+Nothing is reported as ready until headless Firefox screenshots at two widths have been looked at.
 
 ### `mlip-training-initial-dataset`
 
