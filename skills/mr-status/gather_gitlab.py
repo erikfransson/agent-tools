@@ -5,6 +5,7 @@ Usage: python3 gather_gitlab.py
 Needs an authenticated `glab`. Prints one JSON document on stdout.
 """
 import json
+import re
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -79,10 +80,14 @@ def gather(project, mr):
     }
 
 
-remote = subprocess.run(['glab', 'repo', 'view', '-F', 'json'], capture_output=True, text=True)
+# read the project from the remote, since older glab has no `repo view -F json`
+remote = subprocess.run(['git', 'remote', 'get-url', 'origin'], capture_output=True, text=True)
 if remote.returncode != 0:
-    sys.exit(f'glab repo view failed: {remote.stderr.strip()}')
-project = json.loads(remote.stdout)['path_with_namespace'].replace('/', '%2F')
+    sys.exit(f'git remote get-url origin failed: {remote.stderr.strip()}')
+match = re.search(r'gitlab\.com[:/](.+?)(?:\.git)?/?$', remote.stdout.strip())
+if not match:
+    sys.exit(f'origin is not a gitlab.com remote: {remote.stdout.strip()}')
+project = match.group(1).replace('/', '%2F')
 me = api('user')['username']
 open_mrs = api(f'projects/{project}/merge_requests?state=opened&per_page=100')
 with ThreadPoolExecutor(8) as pool:
