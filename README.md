@@ -11,6 +11,7 @@ They run under Claude Code and Codex, which both read a `SKILL.md` from a skills
 - [`mlip-training-initial-dataset`](#mlip-training-initial-dataset): the first training set for a machine-learned potential, sampled with foundation models before any project model exists.
 - [`mlip-training-active-learning-for-stability`](#mlip-training-active-learning-for-stability): MD hunts for the failure modes of machine-learned potentials, and picking the onset frames that patch them.
 - [`moonshot`](#moonshot): clean-slate, 12-month moonshot plan for a codebase, research question or idea, from 5-15 parallel lens agents.
+- [`mr-status`](#mr-status): where every open merge request or pull request stands, and whose move it is.
 - [`dream`](#dream): consolidate past session history into a short set of transferable facts loaded in every session.
 - [`status-report`, `handoff`, `pickup`](#session-skills): carry session objectives through a report, a saved handoff, and a pickup.
 
@@ -52,6 +53,12 @@ A ledger of failure modes per motif and model drives the next batches, and the s
 A fully new crack at X with unlimited dev resources and 12 months, treating the current design as evidence about the problem rather than a starting point.
 Grounds itself in what X is, fans out 5-15 lens agents (clean-slate rebuild, kill an assumption, obsolescence, frontier transplant, and more), then the orchestrator merges, scores and red-teams the ideas into one headline moonshot and runners-up.
 Read-only: prints the plan in the terminal, and writes `moonshot-plan.md` only when asked.
+
+### `mr-status`
+
+A table of the open merge requests (GitLab) or pull requests (GitHub) of the current project, with target, state, author, the reviews so far and who each one waits on.
+Separates self-reviews from a reviewer's go-ahead, and lists what waits on you, including reviews you still owe.
+Read-only. `gather_gitlab.py` collects the facts through `glab` in one call.
 
 ### `dream`
 
