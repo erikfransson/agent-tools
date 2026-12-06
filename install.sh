@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Link the skills in this repo into ~/.claude/skills, and into ~/.codex/skills when ~/.codex exists.
+# Link the skills in this repo into ~/.claude/skills, into ~/.codex/skills when ~/.codex exists, and into ~/.gemini/config/skills when ~/.gemini exists.
 # Usage: ./install.sh [skill ...]   (no arguments links every skill)
 set -euo pipefail
 
 repo=$(cd "$(dirname "$0")" && pwd)
 dests=(~/.claude/skills)
 [ -d ~/.codex ] && dests+=(~/.codex/skills)
+[ -d ~/.gemini ] && dests+=(~/.gemini/config/skills)
 
 if [ "$#" -gt 0 ]; then
     skills=("$@")

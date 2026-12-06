@@ -1,7 +1,7 @@
 # agent-tools
 
 Skills for coding agents, written for research work: simulation and analysis codebases, publication figures, and the scientific software around them.
-They run under Claude Code and Codex, which both read a `SKILL.md` from a skills directory.
+They run under Claude Code, Codex, and Antigravity, which all read a `SKILL.md` from a skills directory.
 
 ## Skills
 
@@ -91,7 +91,7 @@ git clone https://github.com/erikfransson/agent-tools.git
 agent-tools/install.sh
 ```
 
-`install.sh` symlinks every skill under `skills/` into `~/.claude/skills`, and into `~/.codex/skills` when `~/.codex` exists.
+`install.sh` symlinks every skill under `skills/` into `~/.claude/skills`, into `~/.codex/skills` when `~/.codex` exists, and into `~/.gemini/config/skills` when `~/.gemini` exists.
 Name skills as arguments to link only those.
 An existing directory with the same name is moved aside as `<name>.before-agent-tools` rather than overwritten.
 

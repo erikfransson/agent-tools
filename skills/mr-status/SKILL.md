@@ -9,7 +9,7 @@ This report is read-only, so it posts nothing, resolves nothing and merges nothi
 
 ## Gather
 
-On GitLab, run `python3 <skill dir>/gather_gitlab.py` from the repository, where `<skill dir>` is `~/.claude/skills/mr-status` under Claude Code and `~/.codex/skills/mr-status` under Codex.
+On GitLab, run `python3 <skill dir>/gather_gitlab.py` from the repository, where `<skill dir>` is `~/.claude/skills/mr-status` under Claude Code, `~/.codex/skills/mr-status` under Codex, and `~/.gemini/config/skills/mr-status` under Antigravity.
 It prints JSON with `me`, the user's username, and per open MR the author, branches, draft flag, merge status, conflicts, pipeline and failed jobs, requested reviewers, approvals, the last ten commit titles with times, and every comment thread with its first and last note.
 On GitHub, `gh pr list --state open --json number,title,author,baseRefName,headRefName,isDraft,mergeable,reviewDecision,reviewRequests,latestReviews,statusCheckRollup,updatedAt` gives the same facts, with `gh pr view <n> --comments` for the threads of a PR whose state the list leaves unclear.
 

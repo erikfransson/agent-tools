@@ -29,7 +29,7 @@ Replace both placeholders with real paths before running.
 DREAM_CORPUS=<scratchpad>/dream-corpus.md python3 <this skill dir>/harvest.py 30d
 ```
 
-The skill dir is `~/.claude/skills/dream` under Claude Code and `~/.codex/skills/dream` under Codex.
+The skill dir is `~/.claude/skills/dream` under Claude Code, `~/.codex/skills/dream` under Codex, and `~/.gemini/config/skills/dream` under Antigravity.
 
 | Argument | Window |
 | --- | --- |
