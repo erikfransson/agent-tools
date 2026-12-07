@@ -29,11 +29,13 @@ Replace both placeholders with real paths before running.
 DREAM_CORPUS=<scratchpad>/dream-corpus.md python3 <this skill dir>/harvest.py 30d
 ```
 
+Pass no argument when the user gave no window.
+
 The skill dir is `~/.claude/skills/dream` under Claude Code, `~/.codex/skills/dream` under Codex, and `~/.gemini/config/skills/dream` under Antigravity.
 
 | Argument | Window |
 | --- | --- |
-| none | last 10 days |
+| none | since `~/.claude/DREAMED.md` was last written (10 days if it does not exist) |
 | `30` or `30d` | last 30 days |
 | `20s` | 20 newest sessions per source dir |
 

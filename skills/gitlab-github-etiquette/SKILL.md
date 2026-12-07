@@ -1,9 +1,15 @@
 ---
 name: gitlab-github-etiquette
-description: Use when posting on GitLab or GitHub - reviews, inline comments, discussion replies, MR/PR descriptions, notes.
+description: Use when opening or posting on GitLab or GitHub - MRs/PRs, reviews, inline comments, discussion replies, notes.
 ---
 
-Guiding principles for writing on GitLab and GitHub. Defaults that keep a discussion easy to follow; deviate when the situation calls for it. Drive them through their CLI (`glab`, `gh`).
+Guiding principles for working on GitLab and GitHub. Defaults that keep a discussion easy to follow; deviate when the situation calls for it. Drive them through their CLI (`glab`, `gh`).
+
+## Opening an MR or PR
+
+- **Assignee** (the person doing the work): assign the user (the authenticated `glab`/`gh` account) by default when opening an MR or PR for their work, unless specified otherwise.
+- **Reviewer** (the person reviewing): leave empty by default unless the user names one.
+- **Link issues**: include `Closes #XYZ` in the description when the MR or PR resolves an issue so it closes automatically on merge.
 
 ## Posting a review
 

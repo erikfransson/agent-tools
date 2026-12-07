@@ -13,6 +13,7 @@ They run under Claude Code, Codex, and Antigravity, which all read a `SKILL.md` 
 - [`moonshot`](#moonshot): clean-slate, 12-month moonshot plan for a codebase, research question or idea, from 5-15 parallel lens agents.
 - [`mr-status`](#mr-status): where every open merge request or pull request stands, and whose move it is.
 - [`dream`](#dream): consolidate past session history into a short set of transferable facts loaded in every session.
+- [`hpc-operations`](#hpc-operations): conventions for working on HPC clusters, covering quotas, directory layout, software installs, job queues, and cleanup.
 - [`status-report`, `handoff`, `pickup`](#session-skills): carry session objectives through a report, a saved handoff, and a pickup.
 
 ### `code-review-scientific`
@@ -65,6 +66,11 @@ Read-only. `gather_gitlab.py` collects the facts through `glab` in one call.
 Consolidates the session history of every local agent config directory into a short `~/.claude/DREAMED.md` of transferable facts: the conventions and procedures that still hold in a project that does not exist yet.
 Import that file from your `~/.claude/CLAUDE.md` with a line `@~/.claude/DREAMED.md`.
 Runs only when invoked explicitly, and writes that file plus `~/.claude/DREAMED.sources.md`, a ledger of the incidents behind each line that is never imported.
+
+### `hpc-operations`
+
+Conventions for operating on HPC clusters.
+Covers login-node discipline, byte and inode quota safety on shared storage, project directory layout and naming, `$HOME/progs/` and `$HOME/progs/envs/` software reuse, Slurm job naming and project juggling via `scontrol`, MPS packing, and careful cleanup inside project directories.
 
 ### Session skills
 

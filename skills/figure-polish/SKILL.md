@@ -32,6 +32,9 @@ Within that width, the data should be **as large as it can be**. Whitespace, dup
 - **Share axis labels across a grid.** Only the bottom row gets the x label, only the left column the y label.
   Same for tick labels (`sharex`, `sharey`).
   One legend for the whole figure, not one per panel.
+- **Legend inside the axes**, in the emptiest region of the data.
+  When it does not fit, first drop its fontsize a point or two, then split it along a logical line (colour key and marker or line-style key) into two smaller legends that each find an empty spot.
+  Prefer either of these over a legend outside the axes, which steals width from the data; go outside only when the data leaves no room.
 - **`fig.align_ylabels()` on any multi-panel figure**, and `fig.align_xlabels()` when several panels carry x labels.
 - Thin colorbar: `fig.colorbar(..., aspect=40)` or higher.
 - To tell overlapping noisy lines apart, prefer drawing the bottom one wide and faint (`lw=2-5`, `alpha=0.1-0.5`) under a thin top one, since dashes get lost in noise.
@@ -42,7 +45,9 @@ Within that width, the data should be **as large as it can be**. Whitespace, dup
   Break a long annotation over two lines before shrinking it.
 - **Label multi-panel figures `a)`, `b)`, `c)`**, upper left *inside* each panel, `transform=ax.transAxes`, `va='top'`, letters from an iterator.
   Any short identifier the panel needs goes on the same line: `a) 500 K`, `e) 50\%` (mplpub sets usetex, so escape `%`).
-  If data sits there, nudge it, staying near the upper left.
+  Keep the label in that corner in every panel, so a reader finds it in the same place across the figure.
+  When data sits there, make room in this order: add headroom to the axis range, give the label a white box, then nudge it within the top-left quarter.
+  Another corner is the last resort, used only when the panel offers no room up there, and the report says why.
   On a heatmap give it a white box or a white halo so it reads on any colour.
 
 ## 2. Try variants side by side

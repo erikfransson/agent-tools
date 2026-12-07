@@ -4,7 +4,8 @@ from datetime import datetime, timezone, timedelta
 # parameters
 SOURCES = sorted(d for pat in ("~/.claude*", "~/.codex*")
                  for d in glob.glob(os.path.expanduser(pat)) if os.path.isdir(d))
-WINDOW = "10d"
+WINDOW = "10d"  # fallback when DREAMED.md does not exist yet
+DREAMED = os.path.expanduser("~/.claude/DREAMED.md")
 RECENT_DAYS = 7
 MAX_CHARS = 2000
 MIN_CHARS = 15
@@ -15,7 +16,12 @@ if len(sys.argv) > 1:
     WINDOW = sys.argv[1].strip().lower()
 
 NOW = datetime.now(timezone.utc)
-if WINDOW.endswith("s"):
+if len(sys.argv) <= 1 and os.path.exists(DREAMED):
+    # default window: everything since the last dream run
+    MAX_SESSIONS = None
+    WINDOW_START = datetime.fromtimestamp(os.path.getmtime(DREAMED), timezone.utc)
+    WINDOW = f"since {WINDOW_START.astimezone().strftime('%Y-%m-%d %H:%M')}"
+elif WINDOW.endswith("s"):
     MAX_SESSIONS, WINDOW_START = int(WINDOW[:-1]), None
 else:
     MAX_SESSIONS = None

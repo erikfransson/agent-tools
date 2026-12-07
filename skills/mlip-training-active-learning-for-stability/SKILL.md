@@ -1,6 +1,6 @@
 ---
 name: mlip-training-active-learning-for-stability
-description: Use when a machine-learned interatomic potential (NEP, MACE, any MLIP) breaks in MD and the next training generation should patch it, or when planning stability-driven structure generation for a new model generation. Triggers on "patch failure modes", "stability runs", "model breaks in MD", "pick failure structures for DFT", "active learning for stability".
+description: Use when a machine-learned interatomic potential (NEP, MACE, any MLIP) breaks in MD and the next training generation should patch it, or when planning stability-driven structure generation for a new model generation. Triggers on "patch failure modes", "stability runs", "model breaks in MD", "pick failure structures for DFT", "active learning for stability", "diagnose a failure mode", "where is the PES wrong", "drag path", "fill the gap in the training set".
 ---
 
 # MLIP active learning for stability
@@ -8,6 +8,7 @@ description: Use when a machine-learned interatomic potential (NEP, MACE, any ML
 The goal is a next-generation model that no longer fails where the current one does.
 The route: provoke every **failure mode** of the current models in MD, find the **onset** of each, and send DFT the frames right at that onset, so training learns the true energy there and the path to collapse closes.
 Extra equilibrium data rarely does this, and a few dozen well-chosen onset frames often do.
+When the frames themselves cannot reach the region the model gets wrong (section 5), construct the structures along the failure coordinate instead.
 
 This skill describes the process.
 The numbers in it are rough guides, and the right cell sizes, run lengths and counts depend on the system, the DFT cost and the compute at hand.
@@ -18,6 +19,9 @@ The numbers in it are rough guides, and the right cell sizes, run lengths and co
 - **Onset**: the first frame where a failure starts. Note whether it persists or recovers, since a brief excursion is a weaker signal.
 - **Pre-onset frame**: a frame shortly before or at the onset, with the structure still physical. These are the frames worth DFT.
 - **Ledger**: the table of failure modes found so far, one row per event (run, model, motif, mode, T, time, failure or excursion).
+- **Failure coordinate**: the one distance, angle or bond length along which a mode proceeds (a donor H onto a ring carbon, a proton between N and O, a molecule sinking onto a surface plane). Each mode has one; naming it is what makes a scan and a constructed path possible.
+- **Hole**: a region of the failure coordinate where the model is flat or attractive while a reference model family or chemistry says it must rise. The hole, not the precursor, is what the frames must sample.
+- **Drag path**: a series of structures made by moving one molecule rigidly, or one atom, along the failure coordinate from the normal contact into and past the hole.
 
 ## 1. Design the hunt
 
@@ -64,20 +68,41 @@ Point further runs at the gaps: more seeds on thin modes, holds near their onset
 
 The hunt is done when every mode in the ledger has events from several independent runs, or is named as a gap with the reason it stays open.
 
-## 4. Select the frames
+## 4. Diagnose each mode and decide what the frames must contain
 
-- **Per mode**: roughly 5 to 15 frames, drawn from several independent runs, so the same mode is seen along slightly different paths. Within one event, take frames just before, at and just after the onset.
-- **Per prototype**: aim for roughly 15 to 100 frames in total. A project with many molecules or motifs ends up with more overall.
+Onset frames show where a model goes wrong, not yet what is missing in the data.
+Before selecting, diagnose each mode, one molecule or motif at a time, and let an independent reviewer re-derive the key numbers with fresh code.
+
+1. **Read the onset by eye.** Load the frames around the onset one at a time and name the atoms, the pair types and the distances. Distinguish an unphysical contact (atoms of different molecules at a bond length, a molecule sitting in a distorted shape, a cap inside the slab) from chemistry. The precursor is often ordinary (a normal hydrogen bond, a detached molecule); the first unphysical step may complete inside one dump interval, so dense dumps matter here too.
+2. **Compare with a model that survives.** Run the same metrics on the runs of a stabler model family or an earlier generation. If it reaches the same precursor and turns back, the gap is the energy beyond the precursor, not the path to it, and its frames cannot supply the missing region.
+3. **Scan the failure coordinate.** Cut the failing pair or group from the frame with its environment, drag it rigidly along the coordinate, and evaluate every model at hand. A **hole** is where the failing model is flat or attractive while the reference rises by an electron-volt or more. Keep the scan geometries, they are the seeds of the drag paths.
+4. **Check training-set coverage** on the same coordinate: histogram the matching pair distances in the training set with intra- and intermolecular pairs separated by each structure's own bond graph. The failure window is usually empty while the precursor window holds hundreds of structures.
+5. **Use ensemble disagreement as a second detector.** The per-atom force spread across all available models, on pre-onset frames, random rattles and the candidate structures, flags held distorted states and unsampled environments. It is blind to failures that complete inside one dump interval, and a family with a systematic force offset inflates the cross-family spread, so rank by the within-family spread and read the cross-family difference against its baseline.
+6. **Probe beyond the observed failures.** Drag every intermolecular pair type that can touch, stretch and compress every bond, move every H to each acceptor, push and pull the cap and the surface ions. Modes that the MD happened not to hit show up as holes here.
+
+The step is done when every ledger mode has a named failure coordinate, a scan that shows the hole or shows agreement, a coverage count for its window, and a reviewer's verdict on the numbers.
+
+## 5. Select and construct the structures
+
+The frames worth DFT are the **precursor** (the frame before the onset, still physical), the **held distorted states** a model sits in, and the structures that span the hole.
+Post-onset frames of a collapsing cell carry debris that crossed the vacuum and teach nothing.
+
+- **Per mode**: roughly 5 to 15 frames or path points, drawn from several independent runs or sites, so the same mode is seen along slightly different paths. Within one event, take frames just before, at and just after the onset.
+- **Per prototype**: aim for roughly 15 to 100 structures in total. A project with many molecules or motifs ends up with more overall.
 - Spend the budget where the models fail most. A motif that never fails needs few or no failure frames.
 - Pick for diversity within each mode: a fingerprint centred on the failing molecule or site, farthest point sampling, spread over models, cell sizes and temperatures.
 - Take frames where the structure is still recognisable. A fully collapsed frame costs DFT time and teaches little, since the next model only needs to learn that the path there is uphill.
+- **Construct drag paths where frames cannot reach the hole.** Cut a small window around the site (both faces capped so the cell stays neutral), rebuild distorted molecules from the frame before the onset, then move one molecule rigidly or one atom along the failure coordinate from the normal contact past the hole into the repulsive wall. Build dense (about 0.1 Å per point, finer around the hole), then keep per path the start, a point in the flat approach, the hole with a neighbour on each side, the inner end and any product state. Hand-built contacts in a relaxed prototype cell cover orientations the frames never visited. Vacuum dimers of neutral molecules are cheap and isolate the pair energy.
+- **Stop a path on physical floors, not on the force screen alone.** A reference model untrained that deep lets a path run into absurd geometries; use floors on H to heavy-atom and heavy-atom pair distances, a bound on the energy rise, and 2.5x the bond length for stretches, and record which limit stopped each path.
+- **Check every cut window against its source frame.** Windows cut from hot frames carry seam artefacts (ion pairs shorter than anywhere in the frame, duplicated ions in tilted cells); compare every pair type, across the inversion seam too, and repair the spectators with a short frozen-core relaxation when no shift passes.
 
-Before anything goes to DFT, an **independent review** by a fresh subagent or fresh code, so the selector's assumptions are not reused, verifies each frame: composition and charge neutrality, intact framework where expected, no unphysical contacts beyond the mode itself, forces in a sane range, no duplicates.
-It also reads the selection against the ledger: every mode represented from several runs, the spread over models, cells and temperatures as planned, and no motif taking most of the budget without a failure to justify it.
+Before anything goes to DFT, an **independent review** by a fresh subagent or fresh code, so the selector's assumptions are not reused, verifies each structure: composition and charge neutrality, intact framework where expected, no unphysical contacts beyond the mode itself, forces in a sane range, no duplicates, the coordinate recomputed from the coordinates against its label.
+It also reads the selection against the ledger and the diagnosis: every mode represented from several runs or sites, the hole bracketed on every path, the spread over models, cells and temperatures as planned, and no motif taking most of the budget without a failure to justify it.
+Expect the review to find something each round; one fix round per set is normal.
 
-The step is done when every ledger mode has its frames, or a stated reason for none, and every selected frame has passed the check.
+The step is done when every ledger mode has its frames or paths, or a stated reason for none, and every selected structure has passed the check.
 
-## 5. Clean up
+## 6. Clean up
 
 Keep the raw dumps until the selection is reviewed.
 Then list them for deletion in one batch, keeping the run inputs, the reference frame, the logs and the event windows the selection came from.
@@ -85,5 +110,6 @@ If storage runs short earlier, list the dumps of runs with no event first, then 
 
 ## Delegation
 
-The hunt splits into independent tasks: one MD batch, the scan of one batch, the review of step 4.
-Hand those to subagents with lower capability and effort than the main session (a smaller model at medium effort does most of them), run them in parallel, and keep the ledger and the final selection in the main session.
+The hunt splits into independent tasks: one MD batch, the scan of one batch, the diagnosis of one molecule or motif (step 4), the build of one molecule's paths, and the review of each.
+Hand the MD and scan tasks to subagents with lower capability and effort than the main session (a smaller model at medium effort does most of them); give the diagnosis, the build and the reviews a capable model, since they read frames and judge chemistry.
+Run them in parallel with a memory budget per agent (frames read one at a time, one force evaluation at a time), keep the ledger and the final selection in the main session, and pair every diagnosis and every structure set with its own independent reviewer.
