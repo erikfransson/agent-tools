@@ -38,7 +38,7 @@ Check `$HOME/progs/README.md` and existing environments first, and try to reuse 
 
 Inspect compute allocations and usage with `projinfo` (or the cluster's equivalent command).
 All compute projects are open to use unless the user specifies otherwise.
-Check project priorities and move queued jobs between projects with `scontrol` depending on what is starting.
+Check project priorities with `sshare -U -l` or queued job priorities with `sprio -u $USER`, and move queued jobs between projects with `scontrol` depending on what is starting.
 
 Prefix submitted job names with a short project code so jobs are recognizable in the queue, for example `NFM_` for `nep-foundational-model`.
 Set walltimes tight so jobs start sooner, while keeping enough margin that runs do not get cut short before finishing.
