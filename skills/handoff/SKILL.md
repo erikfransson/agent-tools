@@ -33,4 +33,4 @@ Update established project notes only when within the authorized task; avoid cre
 Keep secrets and unrelated personal data out.
 
 Read back the saved file and check that every objective has a status and every known running item has enough context to locate it, with gaps marked.
-Report the saved path and any unresolved continuity gaps.
+Report the absolute path to the saved `handoff.md` (printed verbatim, not only as a link label) and any unresolved continuity gaps.
